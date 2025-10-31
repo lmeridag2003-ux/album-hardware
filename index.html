@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Comparativa de Hardware – Gama Baja vs Alta</title>
+  <style>
+    :root{--bg:#0f1220;--panel:#181c2e;--panel2:#101426;--accent:#7c9cff;--text:#eef2ff}
+    *{box-sizing:border-box}
+    body{font-family:Arial,system-ui,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,var(--bg),#0b0e1b);color:var(--text);margin:0}
+    header{position:sticky;top:0;background:rgba(24,28,46,.8);backdrop-filter:blur(8px);border-bottom:2px solid var(--accent);padding:18px 16px;z-index:10}
+    header h1{margin:0;font-size:1.8rem}
+    header p{margin:6px 0 0;color:#cdd6ff}
+    main{padding:20px}
+    .category{margin-bottom:26px;background:var(--panel);border:1px solid rgba(124,156,255,.25);border-radius:14px;padding:14px}
+    .category h2{margin:0 0 8px;color:var(--accent);border-bottom:1px solid rgba(124,156,255,.35);padding-bottom:6px}
+    .cards{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px}
+    .card{flex:1 1 260px;max-width:320px;background:#1d233b;border:1px solid rgba(124,156,255,.25);border-radius:12px;padding:12px;text-align:center;cursor:pointer;transition:transform .15s ease,box-shadow .15s}
+    .card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+    .card img{width:100%;height:160px;object-fit:contain;background:#0b0f1e;border-radius:8px}
+    .card h3{margin:8px 0 4px;font-size:1.05rem}
+    .badge{display:inline-block;margin:2px 0 8px;padding:3px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.15);font-size:.75rem}
+    .price{font-weight:800}
+
+    /* Comparador */
+    #compareSection{display:none;position:fixed;left:0;right:0;bottom:0;max-height:70vh;overflow:auto;background:var(--panel2);border-top:2px solid var(--accent);box-shadow:0 -10px 30px rgba(0,0,0,.5)}
+    #compareWrap{padding:16px}
+    #compareSection h2{text-align:center;margin:6px 0 10px;color:var(--accent)}
+    table{width:100%;border-collapse:collapse}
+    th,td{border:1px solid rgba(255,255,255,.12);padding:10px;text-align:center}
+    th{background:#1a2035}
+    td img{height:120px;object-fit:contain}
+    .closeBtn{display:block;margin:14px auto 2px;background:var(--accent);color:#0a0d1b;border:none;padding:10px 18px;border-radius:10px;font-weight:800;cursor:pointer}
+
+    /* Índice de categorías */
+    .index{position:sticky;top:86px;background:rgba(24,28,46,.65);backdrop-filter:blur(6px);border:1px solid rgba(124,156,255,.25);border-radius:12px;padding:8px 10px;margin:0 0 16px;display:flex;gap:8px;flex-wrap:wrap}
+    .index a{color:#cfe0ff;text-decoration:none;font-size:.85rem;border:1px solid rgba(124,156,255,.3);border-radius:999px;padding:4px 8px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Comparativa de Hardware – Gama Baja vs Alta</h1>
+    <p><strong>25 categorías</strong> — <strong>50 componentes</strong> (25 baja + 25 alta). Haz clic en cualquier tarjeta para ver la comparativa inmediata.</p>
+  </header>
+
+  <main>
+    <nav class="index" id="index"></nav>
+    <div id="main"></div>
+  </main>
+
+  <section id="compareSection">
+    <div id="compareWrap">
+      <h2>Comparativa</h2>
+      <table id="compareTable"></table>
+      <button class="closeBtn" onclick="closeCompare()">Cerrar comparativa</button>
+    </div>
+  </section>
+
+  <script>
+    // 25 categorías (cada una: baja + alta)
+    const componentes = [
+      {id:'procesadores', categoria:'Procesadores', baja:{nombre:'Intel Core i3‑12100F', precio:'Q1,150', caracteristicas:['4 núcleos / 8 hilos','Hasta 4.3 GHz','LGA1700'], imagen:'https://cdn.kemik.gt/2023/04/BX8071512100F-INTEL-1200X1200-1-526x526.-500x500.jpg'}, alta:{nombre:'AMD Ryzen 9 7950X', precio:'Q6,500', caracteristicas:['16 núcleos / 32 hilos','Boost 5.7 GHz','AM5 / PCIe 5.0'], imagen:'https://img.pacifiko.com/PROD/resize/1/1000x1000/ZDM4NjgzZj.jpg'}},
+      {id:'gpus', categoria:'Tarjetas Gráficas', baja:{nombre:'NVIDIA GTX 1650 4GB', precio:'Q1,800', caracteristicas:['Arquitectura Turing','HDMI / DP','Bajo consumo'], imagen:'https://cdn.kemik.gt/2022/05/GV-N1650OC-4GD-GIGABYTE-1200x1200-1-2.jpg'}, alta:{nombre:'NVIDIA RTX 4080 Super 16GB', precio:'Q9,500', caracteristicas:['Ada Lovelace','Ray Tracing + DLSS 3','VR Ready'], imagen:'https://m.media-amazon.com/images/I/71n2sKzireL._AC_SL1500_._SX600_.jpg'}},
+      {id:'ram', categoria:'Memoria RAM', baja:{nombre:'DDR4 8GB 3200', precio:'Q225', caracteristicas:['CL16','Módulo 1×8GB','XMP'], imagen:'https://cdn.kemik.gt/2023/09/CT8G4SFRA32A-CRUCIAL-1200x1200-1-1-526x526.-500x500.jpg'}, alta:{nombre:'DDR5 32GB (2×16) 6000', precio:'Q1,450', caracteristicas:['CL36','Heatsink','EXPO / XMP'], imagen:'https://assets.corsair.com/image/upload/c_pad,q_auto,h_1024,w_1024,f_auto/products/Memory/vengeance-rgb-amd-ddr5-blk-config/Gallery/Vengeance-RGB-DDR5-2UP-32GB-GRAY_01.webp'}},
+      {id:'ssd', categoria:'SSD', baja:{nombre:'SSD SATA 240GB', precio:'Q290', caracteristicas:['2.5"','SATA III','~500 MB/s'], imagen:'https://conectividad.com.gt/wp-content/uploads/2022/07/KNG195-1-1.jpg'}, alta:{nombre:'SSD NVMe 2TB PCIe 4.0', precio:'Q2,100', caracteristicas:['M.2 2280','7,000 MB/s','DRAM Cache'], imagen:'https://cdn.kemik.gt/2023/07/71KeDAkw+0L.-750x500.jpg'}},
+      {id:'psu', categoria:'Fuentes de poder', baja:{nombre:'PSU 500W 80+ White', precio:'Q365', caracteristicas:['ATX','Protecciones básicas','Ventilador 120mm'], imagen:'https://img.pacifiko.com/PROD/resize/1/500x500/OGVlZDM1Mz.jpg'}, alta:{nombre:'PSU 850W 80+ Gold Modular', precio:'Q1,350', caracteristicas:['Full modular','Silenciosa','10 años garantía'], imagen:'https://m.media-amazon.com/images/I/71QTi66N7rL._AC_SL1500_.jpg'}},
+      {id:'cases', categoria:'Gabinetes', baja:{nombre:'Micro‑ATX básico', precio:'Q275', caracteristicas:['Panel acrílico','1 ventilador','Micro‑ATX'], imagen:'https://i5.walmartimages.com/asr/8a16c6f3-a463-4880-8e93-c4821e3bd714.e8cd257078c13587f87341ed9e59a8f5.jpeg?odnHeight=612&odnWidth=612&odnBg=FFFFFF'}, alta:{nombre:'ATX Premium (Lian Li‑like)', precio:'Q1,200', caracteristicas:['Vidrio templado','Gestión de cables','Soporte radiador'], imagen:'https://i5.walmartimages.com/seo/Lian-Li-O11-Dynamic-EVO-RGB-Black-Aluminum-Steel-Tempered-Glass-ATX-Mid-Tower-Computer-Case_6e783da8-d7aa-47ad-95a5-16c22022414a.67dc24027b188d8a31813f8f1df4232e.jpeg'}},
+      {id:'monitores', categoria:'Monitores', baja:{nombre:'24" 1080p 60Hz', precio:'Q900', caracteristicas:['IPS','HDMI','VESA'], imagen:'https://m.media-amazon.com/images/I/71fA65L6W7L._AC_UF894,1000_QL80_.jpg'}, alta:{nombre:'27" 1440p 165Hz', precio:'Q2,600', caracteristicas:['Nano IPS','1 ms','G‑Sync/FreeSync'], imagen:'https://img.pacifiko.com/PROD/resize/1/500x500/YmMwZjAwNj.jpg'}},
+      {id:'teclados', categoria:'Teclados', baja:{nombre:'Membrana básico', precio:'Q85', caracteristicas:['Resistente salpicaduras','Layout ES','USB'], imagen:'https://perfectchoice.me/cdn/shop/products/PC-201038_A06_teclados_alambricos_antiderrames_wired_keyboard_antispill_1200x.png?v=1760460401'}, alta:{nombre:'Mecánico full RGB', precio:'Q1,100', caracteristicas:['Switches mecánicos','RGB por tecla','Software'], imagen:'https://www.shopper.com.gt/wp-content/uploads/2023/02/12-Teclado-Gaming-Yama-USB-Negro-RGB-Full-Size-K550-Mecanico-REDRAGON-4.jpg'}},
+      {id:'mouse', categoria:'Mouse', baja:{nombre:'Óptico básico', precio:'Q60', caracteristicas:['1200 DPI','Cable','Ambidiestro'], imagen:'https://cdn.kemik.gt/2022/02/P58-00061-Microsoft-1200x1200-4-1.jpg'}, alta:{nombre:'Gamer inalámbrico', precio:'Q1,050', caracteristicas:['26000 DPI','Wireless','Sensor Focus'], imagen:'https://click.gt/cdn/shop/files/1-large_fb42ab53-9685-49eb-bf39-6d7020e1231b.jpg?v=1724207168'}},
+      {id:'audifonos', categoria:'Audífonos', baja:{nombre:'Headset básico', precio:'Q150', caracteristicas:['3.5 mm','Ligero','Micrófono'], imagen:'https://cdn.kemik.gt/2023/08/PH373.-1200x1200-2.-500x500.jpg'}, alta:{nombre:'Headset Hi‑Fi', precio:'Q2,300', caracteristicas:['ANC','DAC/AMP','Premium'], imagen:'https://img.pacifiko.com/PROD/resize/1/500x500/NzhlOTFhNj.jpg'}},
+      {id:'microfonos', categoria:'Micrófonos', baja:{nombre:'USB cardioide', precio:'Q275', caracteristicas:['Plug and Play','Base','Filtro básico'], imagen:'https://www.shopper.com.gt/wp-content/uploads/2020/05/m_13-600x600.jpg'}, alta:{nombre:'Broadcast (SM7B‑like)', precio:'Q3,400', caracteristicas:['Dinámico','Bajo ruido','Estudio'], imagen:'https://www.audiosaurus.co.za/cdn/shop/products/AS_Shure-SM7B-Bundle-2.jpg?v=1615796504&width=2048'}},
+      {id:'bocinas', categoria:'Bocinas', baja:{nombre:'2.0 USB', precio:'Q180', caracteristicas:['Compactas','Alimentación USB','3.5 mm'], imagen:'https://i0.wp.com/macro.gt/wp-content/uploads/2023/10/image.png?fit=1000%2C1000&ssl=1'}, alta:{nombre:'Monitores de estudio 2.0', precio:'Q3,200', caracteristicas:['Alta fidelidad','RCA/BT','Amplificados'], imagen:'https://m.media-amazon.com/images/I/613xsZKUHQL.jpg'}},
+      {id:'controles', categoria:'Controles (Gamepad)', baja:{nombre:'Gamepad cableado', precio:'Q220', caracteristicas:['Vibración','USB','Ergonómico'], imagen:'https://m.media-amazon.com/images/I/61JB139LoXL._AC_UF894,1000_QL80_.jpg'}, alta:{nombre:'Xbox Elite Series', precio:'Q2,100', caracteristicas:['Palancas intercambiables','BT/2.4G','Case'], imagen:'https://m.media-amazon.com/images/I/514euvnzNcL._SL1004_._SX600_.jpg'}},
+      {id:'webcams', categoria:'Webcams', baja:{nombre:'720p básica', precio:'Q120', caracteristicas:['Clip','Mic integrado','USB 2.0'], imagen:'https://m.media-amazon.com/images/I/41I1j6xopNL._UF1000,1000_QL80_.jpg'}, alta:{nombre:'4K HDR', precio:'Q1,950', caracteristicas:['4K30 / 1080p60','HDR','Windows Hello'], imagen:'https://img.pacifiko.com/PROD/resize/1/500x500/B0CZ6XY78Y.jpg'}},
+      {id:'cooling', categoria:'Refrigeración', baja:{nombre:'Torre básica 120mm', precio:'Q140', caracteristicas:['Aluminio','120 mm','Pasta incluida'], imagen:'https://m.media-amazon.com/images/I/71sEMx7F+TL._SL1500_.jpg'}, alta:{nombre:'RL AIO 360mm', precio:'Q1,650', caracteristicas:['RGB','Bomba silenciosa','Software'], imagen:'https://img.pacifiko.com/PROD/resize/1/500x500/OWU5YzIxYm.jpg'}},
+      {id:'motherboards', categoria:'Placas Madre', baja:{nombre:'mATX B660', precio:'Q850', caracteristicas:['LGA1700','DDR4','M.2'], imagen:'https://m.media-amazon.com/images/I/81HadCFD5BL._AC_SL1500_.jpg'}, alta:{nombre:'ATX X670E', precio:'Q3,900', caracteristicas:['AM5','DDR5','PCIe 5.0'], imagen:'https://m.media-amazon.com/images/I/81bHZW5lVuL._AC_SL1500_._SX600_.jpg'}},
+      {id:'hdd', categoria:'Almacenamiento HDD', baja:{nombre:'HDD 1TB 7200rpm', precio:'Q375', caracteristicas:['3.5"','SATA','Caché 64MB'], imagen:'https://click.gt/cdn/shop/files/1-large_e284d470-33af-4cb3-b190-c8606602a6c2.jpg?v=1724206977'}, alta:{nombre:'HDD 8TB NAS Pro', precio:'Q2,650', caracteristicas:['CMR','24/7','Baja vibración'], imagen:'https://cdn.kemik.gt/2022/02/ST8000NE001-SEAGATE-1200x1200-1-1-526x526.jpg'}},
+      {id:'wifi', categoria:'Tarjetas Wi‑Fi', baja:{nombre:'USB N 300', precio:'Q95', caracteristicas:['2.4GHz','Plug and play','WPA2'], imagen:'https://static.mercusys.com/product-image/localTest_MW300UM_EU_3.0_06_large20200513081919.jpg'}, alta:{nombre:'PCIe Wi‑Fi 6E + BT', precio:'Q595', caracteristicas:['6GHz','AXE','Bluetooth 5.3'], imagen:'https://img.pacifiko.com/PROD/resize/1/500x500/YjJhNDQ2MD.jpg'}},
+      {id:'impresoras', categoria:'Impresoras', baja:{nombre:'Inyección básica', precio:'Q525', caracteristicas:['USB','Económica','Carta/A4'], imagen:'https://upload.wikimedia.org/wikipedia/commons/3/3a/Canon_S520_ink_jet_printer.jpg'}, alta:{nombre:'Láser dúplex', precio:'Q2,650', caracteristicas:['Wi‑Fi','Dúplex','Tóner rendidor'], imagen:'https://mivoot.com/gt/wp-content/uploads/2025/03/LaserJet-Pro-MFP-3303fdw-06.png'}},
+      {id:'ups', categoria:'UPS / Reguladores', baja:{nombre:'Regulador 1000VA', precio:'Q360', caracteristicas:['AVR','4 tomas','Protección picos'], imagen:'https://cdn.kemik.gt/2023/05/R2C-AVR-1008-1200X1200-2.-500x500.jpg'}, alta:{nombre:'UPS Online 2000VA', precio:'Q4,700', caracteristicas:['Doble conversión','LCD','Batería reemplazable'], imagen:'https://cdn.kemik.gt/2025/06/FDC-2002T-A-FORZA-1200x1200-03.-500x500.jpg'}},
+      {id:'proyectores', categoria:'Proyectores', baja:{nombre:'Mini proyector 720p', precio:'Q1,200', caracteristicas:['HDMI','Portátil','Altavoz'], imagen:'https://cdn.kemik.gt/2024/09/T100-MINI-SMART-PROYECTOR-720-WHITE-1200X1200-2.-500x500.jpg'}, alta:{nombre:'4K HDR Home Cinema', precio:'Q8,900', caracteristicas:['4K UHD','HDR10','3000 lúmenes'], imagen:'https://mediaserver.goepson.com/ImConvServlet/imconv/8da58297853d575a855fbf92317d90c117bdba4f/1200Wx1200H?use=banner&hybrisId=B2C&assetDescr=hc3800_hero-left_690x460'}},
+      {id:'tabletas', categoria:'Tabletas Gráficas', baja:{nombre:'Wacom One S', precio:'Q600', caracteristicas:['4096 niveles','USB','Compacta'], imagen:'https://estore.wacom.com/media/catalog/product/cache/aad839deed270cb4227215664f2406d5/w/a/wacom-one-s-pen-tablet-gallery-2_1.jpg'}, alta:{nombre:'Huion Kamvas 16', precio:'Q3,900', caracteristicas:['Pantalla FHD','8192 niveles','USB‑C'], imagen:'https://img.pacifiko.com/PROD/resize/1/500x500/ZjdjY2FkZG.jpg'}},
+      {id:'camseg', categoria:'Cámaras de Seguridad', baja:{nombre:'TP‑Link Tapo 1080p', precio:'Q375', caracteristicas:['Wi‑Fi','IR','App'], imagen:'https://cdn.kemik.gt/2024/03/TAPO20C200_3-526x526.-500x500.jpg'}, alta:{nombre:'Domo 4K con AI', precio:'Q2,150', caracteristicas:['4K','Pan/Tilt','Detección IA'], imagen:'https://cdn.elchangarro.com.sv/image/uploads/ec/28029-PNVA9081R-h.PNG?quality=40&width=1000&height=1000'}},
+      {id:'vr', categoria:'Dispositivos VR', baja:{nombre:'Meta Quest 2', precio:'Q3,800', caracteristicas:['Standalone','128GB','6DOF'], imagen:'https://cdn.kemik.gt/2023/05/891-00282-02-OCULUS-1200x1200-03.-500x500.jpg'}, alta:{nombre:'Valve Index', precio:'Q8,500', caracteristicas:['120Hz','Base Stations','Alta precisión'], imagen:'https://cdn.fastly.steamstatic.com/valvesoftware/images/index/videos/Main.jpg'}},
+      {id:'captura', categoria:'Tarjetas de Captura', baja:{nombre:'USB 1080p60', precio:'Q350', caracteristicas:['UVC','HDMI','Low latency'], imagen:'https://i5.walmartimages.com/seo/Elgato-HD60-S-Capture-Card-1080p60-HDR10-capture-4K60-HDR10-zero-lag-passthrough-ultra-low-latency-PS5-PS4-Pro-Xbox-Series-X-S-USB-3-0_019f6a56-1c77-46d9-ba93-f4a89fd203c6.0e94c434790b00160e229adc1a3114bd.jpeg'}, alta:{nombre:'PCIe 4K60 HDR', precio:'Q2,900', caracteristicas:['4K60 HDR','Baja latencia','Passthrough'], imagen:'https://m.media-amazon.com/images/I/51Li9i2lXYL._AC_UF894,1000_QL80_.jpg'}},
+      {id:'red', categoria:'Switch / Router', baja:{nombre:'Router AC1200', precio:'Q420', caracteristicas:['Dual‑Band','4 puertos LAN','MU‑MIMO'], imagen:'https://xiaomistore.com.gt/wp-content/uploads/Xiaomi20Mi20Router20AC1200207129-1.webp'}, alta:{nombre:'Switch 10GbE 8p', precio:'Q4,200', caracteristicas:['10GbE','Gestión L2/L3','SFP+'], imagen:'https://m.media-amazon.com/images/I/61I4uYP+9OL._AC_UF1000,1000_QL80_.jpg'}},
+      {id:'lectores', categoria:'Lectores / Tarjeteros', baja:{nombre:'Lector SD USB', precio:'Q75', caracteristicas:['USB 3.0','SD/microSD','Plug&Play'], imagen:'https://cdn.kemik.gt/2024/12/XTC-580-Xtech-1200x1200-1.-300x300.jpg'}, alta:{nombre:'Hub USB‑C Pro', precio:'Q1,150', caracteristicas:['USB‑C PD','HDMI 4K','UHS‑II'], imagen:'https://m.media-amazon.com/images/I/61QbS525pgL._AC_SL1500_._SX1200_.jpg'}},
+      {id:'accesorios', categoria:'Accesorios RGB/Hub', baja:{nombre:'Tira RGB 1m', precio:'Q95', caracteristicas:['12V RGB','Adhesiva','Control básico'], imagen:'https://cdn.kemik.gt/2023/05/MODLED-KIT-5-1200x1200-1.-500x500.jpg'}, alta:{nombre:'Controlador RGB + Hub PWM', precio:'Q690', caracteristicas:['ARGB 5V','iCUE','6× PWM'], imagen:'https://cdn.kemik.gt/2025/08/Hub-1-blk-1200x1200-2.-500x500.jpg'}}
+    ];
+
+    const mainEl = document.getElementById('main');
+    const indexEl = document.getElementById('index');
+    const compareSection = document.getElementById('compareSection');
+    const compareTable = document.getElementById('compareTable');
+
+    function renderIndex(){
+      indexEl.innerHTML = componentes.map(c=>`<a href="#${c.id}">${c.categoria}</a>`).join(' ');
+    }
+
+    function createCard(item, categoria, tipo){
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <img src="${item.imagen}" alt="${item.nombre}">
+        <div class="badge">${tipo.toUpperCase()}</div>
+        <h3>${item.nombre}</h3>
+        <div class="price">${item.precio}</div>
+      `;
+      card.onclick = ()=> showCompare(categoria);
+      return card;
+    }
+
+    function renderCategorias(){
+      mainEl.innerHTML = '';
+      componentes.forEach(c => {
+        const wrap = document.createElement('section');
+        wrap.className = 'category';
+        wrap.id = c.id;
+        wrap.innerHTML = `<h2>${c.categoria}</h2>`;
+        const cont = document.createElement('div');
+        cont.className = 'cards';
+        cont.appendChild(createCard(c.baja, c.categoria, 'baja'));
+        cont.appendChild(createCard(c.alta, c.categoria, 'alta'));
+        wrap.appendChild(cont);
+        mainEl.appendChild(wrap);
+      });
+    }
+
+    function showCompare(categoria){
+      const comp = componentes.find(x=>x.categoria===categoria);
+      if(!comp) return;
+      compareSection.style.display = 'block';
+      compareTable.innerHTML = `
+        <tr><th>Especificación</th><th>Gama Baja</th><th>Gama Alta</th></tr>
+        <tr><td>Nombre</td><td>${comp.baja.nombre}</td><td>${comp.alta.nombre}</td></tr>
+        <tr><td>Precio</td><td>${comp.baja.precio}</td><td>${comp.alta.precio}</td></tr>
+        <tr><td>Imagen</td><td><img src="${comp.baja.imagen}" alt="${comp.baja.nombre}"></td><td><img src="${comp.alta.imagen}" alt="${comp.alta.nombre}"></td></tr>
+        <tr><td>Características</td><td>${comp.baja.caracteristicas.map(li=>`• ${li}`).join('<br>')}</td><td>${comp.alta.caracteristicas.map(li=>`• ${li}`).join('<br>')}</td></tr>
+      `;
+    }
+
+    function closeCompare(){ compareSection.style.display = 'none'; }
+
+    // Render inicial
+    renderIndex();
+    renderCategorias();
+  </script>
+</body>
+</html>
